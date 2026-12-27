@@ -1,0 +1,16 @@
+build/
+*/build/
+.platform/caches/
+.platform/local-history/
+.platform/open-tabs.txt
+.platform/sdks.json
+.platform/.deps-reconciled
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.bks
+.platform/
+.gradle/
+.DS_Store
