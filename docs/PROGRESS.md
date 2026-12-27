@@ -4,7 +4,7 @@
 Setup docs ban gaye. App code abhi template hai (MainActivity + FAB).
 
 ## Agla step
-ROADMAP Phase 0 (user ke "shuru karo" par).
+User `docs/ui-reference/` mein images daalega. Phir uske "shuru karo" par: images dekho (`view_image`), ROADMAP Phase 0.
 
 ## Current task steps
 (task shuru karte waqt yahan checklist likho)
