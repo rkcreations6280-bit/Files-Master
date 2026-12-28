@@ -14,7 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import com.google.android.material.snackbar.Snackbar;
+import com.mt.filesmaster.MainActivity;
 import com.mt.filesmaster.R;
 
 /** Home: storage summary, categories, recent. Real data Phase 1 se. */
@@ -63,7 +63,7 @@ public class HomeFragment extends Fragment {
         bindCategories(view);
         bindRecent(view);
 
-        View.OnClickListener soon = v -> Snackbar.make(v, R.string.coming_soon, Snackbar.LENGTH_SHORT).show();
+        View.OnClickListener soon = v -> showSoon();
         view.findViewById(R.id.search_bar).setOnClickListener(soon);
         view.findViewById(R.id.btn_search_top).setOnClickListener(soon);
         view.findViewById(R.id.btn_settings_top).setOnClickListener(soon);
@@ -139,8 +139,7 @@ public class HomeFragment extends Fragment {
             count.setText(getString(R.string.files_count_fmt, c.count));
             size.setText(c.size);
 
-            item.setOnClickListener(v ->
-                    Snackbar.make(v, R.string.coming_soon, Snackbar.LENGTH_SHORT).show());
+            item.setOnClickListener(v -> showSoon());
 
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = 0;
@@ -191,8 +190,7 @@ public class HomeFragment extends Fragment {
             name.setText(r.name);
             meta.setText(r.meta);
 
-            item.setOnClickListener(v ->
-                    Snackbar.make(v, R.string.coming_soon, Snackbar.LENGTH_SHORT).show());
+            item.setOnClickListener(v -> showSoon());
 
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = 0;
@@ -202,6 +200,12 @@ public class HomeFragment extends Fragment {
             lp.setMargins(gap / 2, gap / 2, gap / 2, gap / 2);
             item.setLayoutParams(lp);
             grid.addView(item);
+        }
+    }
+
+    private void showSoon() {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).showSnack(R.string.coming_soon);
         }
     }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.3 (7) - 2026-12-28
+- Bottom nav polish (selected chip, softer pill, larger FAB); content + snackbar ab bar ke peeche nahi jaate
+
 ## 1.1.2 (6) - 2026-12-28
 - Home screen: title, search bar, storage usage card, categories grid, recent files (placeholder data)
 

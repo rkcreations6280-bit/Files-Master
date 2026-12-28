@@ -11,6 +11,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.mt.filesmaster.ui.HomeFragment;
 import com.mt.filesmaster.ui.PlaceholderFragment;
@@ -18,11 +19,14 @@ import com.mt.filesmaster.ui.PlaceholderFragment;
 public class MainActivity extends AppCompatActivity {
     private static final String KEY_TAB = "tab";
     private int selectedTab = R.id.nav_home;
+    private int systemBottomInset;
 
-    private View navHome;
-    private View navNetwork;
-    private View navSharing;
-    private View navSettings;
+    private View content;
+    private MaterialCardView bottomBar;
+    private FloatingActionButton fab;
+
+    private View navHome, navNetwork, navSharing, navSettings;
+    private View bgHome, bgNetwork, bgSharing, bgSettings;
     private ImageView iconHome, iconNetwork, iconSharing, iconSettings;
     private TextView labelHome, labelNetwork, labelSharing, labelSettings;
 
@@ -32,26 +36,23 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        final View content = findViewById(R.id.content);
-        final MaterialCardView bottomBar = findViewById(R.id.bottom_bar);
+        content = findViewById(R.id.content);
+        bottomBar = findViewById(R.id.bottom_bar);
+        fab = findViewById(R.id.fab);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            content.setPadding(bars.left, bars.top, bars.right, 0);
-            // bottom bar ko system nav se upar rakho
+            systemBottomInset = bars.bottom;
+            content.setPadding(bars.left, bars.top, bars.right, content.getPaddingBottom());
             bottomBar.setTranslationY(-bars.bottom);
-            findViewById(R.id.fab).setTranslationY(-bars.bottom);
+            fab.setTranslationY(-bars.bottom);
+            updateContentBottomPadding();
             return insets;
         });
 
-        // content bottom bar ke peeche na chhupe
         bottomBar.addOnLayoutChangeListener((bar, l, t, r, b, ol, ot, or, ob) ->
-                content.post(() -> content.setPadding(
-                        content.getPaddingLeft(),
-                        content.getPaddingTop(),
-                        content.getPaddingRight(),
-                        bar.getHeight() + (int) (-bottomBar.getTranslationY()) + getResources().getDimensionPixelSize(R.dimen.space_m) * 2)));
+                updateContentBottomPadding());
 
         bindNav();
 
@@ -60,8 +61,32 @@ public class MainActivity extends AppCompatActivity {
         }
         selectTab(selectedTab, false);
 
-        findViewById(R.id.fab).setOnClickListener(v ->
-                Snackbar.make(v, R.string.coming_soon, Snackbar.LENGTH_SHORT).setAnchorView(v).show());
+        fab.setOnClickListener(v -> showSnack(R.string.coming_soon));
+    }
+
+    /** Content ko bottom bar + FAB + system nav ke upar rakho. */
+    private void updateContentBottomPadding() {
+        int barH = bottomBar.getHeight();
+        if (barH <= 0) return;
+        int margin = getResources().getDimensionPixelSize(R.dimen.space_m);
+        // FAB bar ke upar half bahar; thoda extra room
+        int fabExtra = getResources().getDimensionPixelSize(R.dimen.space_l);
+        int bottom = barH + margin + systemBottomInset + fabExtra;
+        content.setPadding(content.getPaddingLeft(), content.getPaddingTop(),
+                content.getPaddingRight(), bottom);
+    }
+
+    /** Snackbar hamesha FAB ke upar — bar ke peeche nahi. */
+    public void showSnack(int messageRes) {
+        Snackbar.make(content, messageRes, Snackbar.LENGTH_SHORT)
+                .setAnchorView(fab)
+                .show();
+    }
+
+    public void showSnack(CharSequence message) {
+        Snackbar.make(content, message, Snackbar.LENGTH_SHORT)
+                .setAnchorView(fab)
+                .show();
     }
 
     @Override
@@ -75,6 +100,11 @@ public class MainActivity extends AppCompatActivity {
         navNetwork = findViewById(R.id.nav_network);
         navSharing = findViewById(R.id.nav_sharing);
         navSettings = findViewById(R.id.nav_settings);
+
+        bgHome = findViewById(R.id.bg_home);
+        bgNetwork = findViewById(R.id.bg_network);
+        bgSharing = findViewById(R.id.bg_sharing);
+        bgSettings = findViewById(R.id.bg_settings);
 
         iconHome = findViewById(R.id.icon_home);
         iconNetwork = findViewById(R.id.icon_network);
@@ -99,10 +129,10 @@ public class MainActivity extends AppCompatActivity {
         int primary = ContextCompat.getColor(this, R.color.primary);
         int muted = ContextCompat.getColor(this, R.color.on_surface_variant);
 
-        setNavStyle(iconHome, labelHome, id == R.id.nav_home, primary, muted);
-        setNavStyle(iconNetwork, labelNetwork, id == R.id.nav_network, primary, muted);
-        setNavStyle(iconSharing, labelSharing, id == R.id.nav_sharing, primary, muted);
-        setNavStyle(iconSettings, labelSettings, id == R.id.nav_settings, primary, muted);
+        setNavStyle(iconHome, labelHome, bgHome, id == R.id.nav_home, primary, muted);
+        setNavStyle(iconNetwork, labelNetwork, bgNetwork, id == R.id.nav_network, primary, muted);
+        setNavStyle(iconSharing, labelSharing, bgSharing, id == R.id.nav_sharing, primary, muted);
+        setNavStyle(iconSettings, labelSettings, bgSettings, id == R.id.nav_settings, primary, muted);
 
         if (id == R.id.nav_home) {
             getSupportFragmentManager().beginTransaction()
@@ -121,9 +151,12 @@ public class MainActivity extends AppCompatActivity {
                 .commit();
     }
 
-    private void setNavStyle(ImageView icon, TextView label, boolean selected, int primary, int muted) {
+    private void setNavStyle(ImageView icon, TextView label, View bg,
+                             boolean selected, int primary, int muted) {
         int color = selected ? primary : muted;
         icon.setColorFilter(color);
         label.setTextColor(color);
+        label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        bg.setVisibility(selected ? View.VISIBLE : View.GONE);
     }
 }
