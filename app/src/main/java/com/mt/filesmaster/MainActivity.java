@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.snackbar.Snackbar;
+import com.mt.filesmaster.ui.HomeFragment;
 import com.mt.filesmaster.ui.PlaceholderFragment;
 
 public class MainActivity extends AppCompatActivity {
@@ -103,11 +104,17 @@ public class MainActivity extends AppCompatActivity {
         setNavStyle(iconSharing, labelSharing, id == R.id.nav_sharing, primary, muted);
         setNavStyle(iconSettings, labelSettings, id == R.id.nav_settings, primary, muted);
 
+        if (id == R.id.nav_home) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.content, new HomeFragment())
+                    .commit();
+            return;
+        }
+
         CharSequence title;
         if (id == R.id.nav_network) title = getString(R.string.nav_network);
         else if (id == R.id.nav_sharing) title = getString(R.string.nav_sharing);
-        else if (id == R.id.nav_settings) title = getString(R.string.nav_settings);
-        else title = getString(R.string.nav_home);
+        else title = getString(R.string.nav_settings);
 
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.content, PlaceholderFragment.newInstance(title))

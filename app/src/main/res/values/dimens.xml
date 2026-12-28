@@ -7,4 +7,7 @@
     <dimen name="radius_s">8dp</dimen>
     <dimen name="radius_m">12dp</dimen>
     <dimen name="radius_l">18dp</dimen>
+    <dimen name="radius_xl">24dp</dimen>
+    <dimen name="cat_icon_size">40dp</dimen>
+    <dimen name="progress_height">6dp</dimen>
 </resources>

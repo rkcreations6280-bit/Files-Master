@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2 (6) - 2026-12-28
+- Home screen: title, search bar, storage usage card, categories grid, recent files (placeholder data)
+
 ## 1.1.1 (5) - 2026-12-28
 - Floating capsule bottom bar (reference style); side rail hata diya; landscape crash fix
 
