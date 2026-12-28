@@ -24,7 +24,7 @@ Har AI agent ke liye. Kuch bhi karne se pehle poora padho.
 1. Guess mat karo. Requirement ya API par doubt ho to poochho.
 2. Pehle socho: kya iski zaroorat hai? Jo maanga nahi wo mat banao.
 3. Likhne se pehle search karo (`search_text`, `find_symbol`): pehle se hai to reuse.
-4. Kam aur saaf code. 2 line ka kaam 10 line mein nahi. Ek use ke liye abstraction nahi (FileProvider jaisi tay ki hui cheezein chhodkar).
+4. Kam aur saaf code. 2 line ka kaam 10 line mein nahi. Ek use ke liye abstraction nahi (StorageProvider jaisi tay ki hui cheezein chhodkar).
 5. Jo file badalni hai sirf wahi hissa badlo. Poori file rewrite nahi.
 6. Koi hardcoded string, color, dimen nahi: `strings.xml`, theme attr, `dimens.xml`.
 7. Nayi library se pehle poochho.

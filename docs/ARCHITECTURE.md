@@ -2,16 +2,16 @@
 
 ## Sabse zaroori niyam
 UI, viewers aur transfer code ko kabhi pata nahi hona chahiye ki file local hai ya server par.
-Sab kuch `FileProvider` ke through. `java.io.File` / FTP library sirf provider ke andar.
+Sab kuch `StorageProvider` ke through. `java.io.File` / FTP library sirf provider ke andar.
 
 ## Core contract
 - `FileNode`: providerId, path, name, isDir, size, modified
-- `FileProvider`: list, stat, openInput(node, offset), openOutput, mkdir, rename, delete, freeSpace, capabilities
+- `StorageProvider`: list, stat, openInput(node, offset), openOutput, mkdir, rename, delete (freeSpace/capabilities jab zarurat ho tab jodo)
 - Implementations: `LocalProvider`, `SafProvider` (jahan seedha access na mile), `FtpProvider`
 - Future: `DriveProvider` = nayi class + login screen + registry mein ek entry
 
 ## Packages (`com/mt/filesmaster/`)
-    core/          FileNode, FileProvider, ProviderRegistry, common utils
+    core/          FileNode, StorageProvider, ProviderRegistry, common utils
     provider/      local/  saf/  ftp/
     transfer/      TransferEngine, queue, TransferService
     server/        FtpServerService

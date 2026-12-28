@@ -11,6 +11,14 @@ Pehle `docs/ui-reference/` ki images dekho (ho to).
 - `values/dimens.xml`: spacing 4, 8, 16, 24dp
 - Light aur dark dono check
 
+## Reference se (Home, list, network, settings, nav, logo dekhi; baaki apni screen banate waqt dekho)
+- Blue primary, halka background, outline wale rounded cards
+- Home: search, storage usage card, categories grid (4 column, width ke hisab se), recent files
+- List: breadcrumb, storage card, sort chip, row = icon + naam + info + 3-dot
+- Network: Create / Connect toggle, server cards
+- Settings: Light/Dark/System cards, grouped rows (Phase 9)
+- Images mein pill/circle hain to bhi rounded square use karo
+
 ## Screen sizes
 - ConstraintLayout / RecyclerView; fixed width/height se bacho
 - Phone: ek pane. 600dp+ (`layout-sw600dp`) aur zarurat par landscape: do pane

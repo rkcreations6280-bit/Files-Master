@@ -1,6 +1,6 @@
 # Skill: provider aur copy/move
 
-- Operation FileNode + FileProvider par likho, `File` par nahi
+- Operation FileNode + StorageProvider par likho, `File` par nahi
 - Ek hi provider aur rename possible → move = rename; warna stream copy
 - Stream karo, poori file memory mein nahi
 - Temp naam par likho, poora hone par rename

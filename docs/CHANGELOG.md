@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0 (4) - 2026-12-28
+- Phase 0: theme (light/dark, rounded), bottom nav / side rail, StorageProvider base, UI reference images
+
 ## 1.0.2 (3) - 2026-12-28
 - Agla step likha (UI images, phir Phase 0); GitHub setup
 
