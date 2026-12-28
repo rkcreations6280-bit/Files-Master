@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1 (5) - 2026-12-28
+- Floating capsule bottom bar (reference style); side rail hata diya; landscape crash fix
+
 ## 1.1.0 (4) - 2026-12-28
 - Phase 0: theme (light/dark, rounded), bottom nav / side rail, StorageProvider base, UI reference images
 
