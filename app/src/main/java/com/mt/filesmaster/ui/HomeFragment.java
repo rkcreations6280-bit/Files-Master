@@ -17,11 +17,9 @@ import androidx.fragment.app.Fragment;
 import com.mt.filesmaster.MainActivity;
 import com.mt.filesmaster.R;
 import com.mt.filesmaster.core.PermissionHelper;
-import com.mt.filesmaster.core.ProviderRegistry;
+import com.mt.filesmaster.core.StorageVolumes;
 import com.mt.filesmaster.provider.local.LocalProvider;
-import com.mt.filesmaster.ui.FileListAdapter;
 
-/** Home: storage summary, categories, recent. Real data Phase 1 se. */
 public class HomeFragment extends Fragment {
 
     private static final class Cat {
@@ -74,15 +72,24 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.btn_clean_up).setOnClickListener(soon);
         view.findViewById(R.id.btn_see_all).setOnClickListener(soon);
 
-        View.OnClickListener openLocal = v -> openLocal();
-        view.findViewById(R.id.tv_internal_size).setOnClickListener(openLocal);
-        view.findViewById(R.id.progress_internal).setOnClickListener(openLocal);
-        view.findViewById(R.id.tv_internal_pct).setOnClickListener(openLocal);
+        view.findViewById(R.id.slot_internal).setOnClickListener(v -> openLocal(null));
+        view.findViewById(R.id.slot_sd).setOnClickListener(v -> {
+            StorageVolumes.Volume sd = StorageVolumes.sdCard(requireContext());
+            if (sd != null) openLocal(sd.path);
+            else showSoon();
+        });
     }
 
-    private void openLocal() {
+    @Override
+    public void onResume() {
+        super.onResume();
+        View v = getView();
+        if (v != null) bindStorage(v);
+    }
+
+    private void openLocal(@Nullable String path) {
         if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).openLocalBrowser();
+            ((MainActivity) getActivity()).openLocalBrowser(path);
         }
     }
 
@@ -94,31 +101,59 @@ public class HomeFragment extends Fragment {
         TextView sdPct = root.findViewById(R.id.tv_sd_pct);
         ProgressBar progressSd = root.findViewById(R.id.progress_sd);
         TextView total = root.findViewById(R.id.tv_total_used);
+        View slotSd = root.findViewById(R.id.slot_sd);
 
-        LocalProvider local = (LocalProvider) ProviderRegistry.get(LocalProvider.ID);
-        if (local != null && getActivity() != null
-                && PermissionHelper.hasAccess(requireActivity())) {
-            long totalB = local.totalBytes();
-            long freeB = local.freeBytes();
-            long usedB = Math.max(0, totalB - freeB);
-            int pct = totalB > 0 ? (int) (usedB * 100 / totalB) : 0;
+        boolean hasPerm = getActivity() != null && PermissionHelper.hasAccess(requireActivity());
+
+        StorageVolumes.Volume primary = StorageVolumes.primary(requireContext());
+        StorageVolumes.Volume sd = StorageVolumes.sdCard(requireContext());
+
+        long totalUsed = 0;
+        long totalCap = 0;
+
+        if (primary != null && hasPerm) {
             internalSize.setText(getString(R.string.storage_used_fmt,
-                    FileListAdapter.formatSize(usedB), FileListAdapter.formatSize(totalB)));
-            internalPct.setText(getString(R.string.percent_used_fmt, pct));
-            progressInternal.setProgress(pct);
-            total.setText(getString(R.string.total_used_fmt,
-                    FileListAdapter.formatSize(usedB), FileListAdapter.formatSize(totalB)));
+                    FileListAdapter.formatSize(primary.usedBytes()),
+                    FileListAdapter.formatSize(primary.totalBytes)));
+            internalPct.setText(getString(R.string.percent_used_fmt, primary.usedPercent()));
+            progressInternal.setProgress(primary.usedPercent());
+            totalUsed += primary.usedBytes();
+            totalCap += primary.totalBytes;
         } else {
             internalSize.setText(getString(R.string.storage_used_fmt, "—", "—"));
             internalPct.setText(getString(R.string.percent_used_fmt, 0));
             progressInternal.setProgress(0);
-            total.setText(getString(R.string.total_used_fmt, "—", "—"));
         }
 
-        // SD: Phase 3
-        sdSize.setText(getString(R.string.storage_used_fmt, "—", "—"));
-        sdPct.setText(getString(R.string.percent_used_fmt, 0));
-        progressSd.setProgress(0);
+        if (sd != null && hasPerm) {
+            slotSd.setVisibility(View.VISIBLE);
+            sdSize.setText(getString(R.string.storage_used_fmt,
+                    FileListAdapter.formatSize(sd.usedBytes()),
+                    FileListAdapter.formatSize(sd.totalBytes)));
+            sdPct.setText(getString(R.string.percent_used_fmt, sd.usedPercent()));
+            progressSd.setProgress(sd.usedPercent());
+            totalUsed += sd.usedBytes();
+            totalCap += sd.totalBytes;
+        } else if (sd != null) {
+            slotSd.setVisibility(View.VISIBLE);
+            sdSize.setText(getString(R.string.storage_used_fmt, "—", "—"));
+            sdPct.setText(getString(R.string.percent_used_fmt, 0));
+            progressSd.setProgress(0);
+        } else {
+            // No SD — still show slot with not-inserted so layout balanced
+            slotSd.setVisibility(View.VISIBLE);
+            sdSize.setText(R.string.sd_not_found);
+            sdPct.setText("");
+            progressSd.setProgress(0);
+        }
+
+        if (hasPerm && totalCap > 0) {
+            total.setText(getString(R.string.total_used_fmt,
+                    FileListAdapter.formatSize(totalUsed),
+                    FileListAdapter.formatSize(totalCap)));
+        } else {
+            total.setText(getString(R.string.total_used_fmt, "—", "—"));
+        }
     }
 
     private void bindCategories(View root) {
@@ -161,7 +196,6 @@ public class HomeFragment extends Fragment {
             name.setText(c.nameRes);
             count.setText(getString(R.string.files_count_fmt, c.count));
             size.setText(c.size);
-
             item.setOnClickListener(v -> showSoon());
 
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
@@ -212,7 +246,6 @@ public class HomeFragment extends Fragment {
 
             name.setText(r.name);
             meta.setText(r.meta);
-
             item.setOnClickListener(v -> showSoon());
 
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();

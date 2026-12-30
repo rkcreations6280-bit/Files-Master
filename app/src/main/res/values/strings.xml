@@ -44,4 +44,14 @@
     <string name="error_list">Could not open this folder</string>
     <string name="items_count_fmt">%1$d items</string>
     <string name="folder_meta_fmt">Folder</string>
+    <string name="browser_title">Storage</string>
+    <string name="filter_all">All Files</string>
+    <string name="filter_folders">Folders</string>
+    <string name="filter_recent">Recent</string>
+    <string name="filter_large">Large Files</string>
+    <string name="sort_name">Name</string>
+    <string name="section_files_fmt">Folders and Files (%1$d items)</string>
+    <string name="sd_not_found">Not inserted</string>
+    <string name="breadcrumb_home">Home</string>
+    <string name="storage_used_short_fmt">%1$s / %2$s used</string>
 </resources>

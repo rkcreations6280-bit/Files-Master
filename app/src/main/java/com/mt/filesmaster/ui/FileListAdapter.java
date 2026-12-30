@@ -54,7 +54,8 @@ public final class FileListAdapter extends RecyclerView.Adapter<FileListAdapter.
         if (node.directory) {
             h.meta.setText(R.string.folder_meta_fmt);
             h.icon.setImageResource(R.drawable.ic_folder);
-            int color = ContextCompat.getColor(h.itemView.getContext(), R.color.cat_downloads);
+            // Reference: yellow folder
+            int color = 0xFFF5A623;
             tintIcon(h, color);
         } else {
             h.meta.setText(formatSize(node.size) + " · " + dateFormat.format(new Date(node.modified)));

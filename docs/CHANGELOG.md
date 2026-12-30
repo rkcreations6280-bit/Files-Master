@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1 (9) - 2026-12-30
+- Permission on app open; SD card on Home; browser UI closer to reference; clickable breadcrumb
+
 ## 1.2.0 (8) - 2026-12-30
 - Phase 1: storage permissions, LocalProvider, browser (list/breadcrumb/states); Home → Internal Storage opens browser
 

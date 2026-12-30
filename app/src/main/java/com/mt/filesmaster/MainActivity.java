@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.snackbar.Snackbar;
+import com.mt.filesmaster.core.PermissionHelper;
 import com.mt.filesmaster.feature.browser.BrowserFragment;
 import com.mt.filesmaster.provider.local.LocalProvider;
 import com.mt.filesmaster.ui.HomeFragment;
@@ -69,6 +70,10 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             showTab(selectedTab);
+            // App open pe storage permission maango
+            if (!PermissionHelper.hasAccess(this)) {
+                PermissionHelper.ensureAccess(this);
+            }
         } else {
             selectedTab = savedInstanceState.getInt(KEY_TAB, R.id.nav_home);
             nav.select(selectedTab);
@@ -87,9 +92,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openLocalBrowser() {
+        openLocalBrowser(null);
+    }
+
+    public void openLocalBrowser(String path) {
+        String start = path != null ? path : "";
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.content, BrowserFragment.newInstance(
-                        LocalProvider.ID, "", getString(R.string.internal_storage)))
+                        LocalProvider.ID, start, getString(R.string.internal_storage)))
                 .addToBackStack("browser")
                 .commit();
     }

@@ -155,11 +155,14 @@
 
                     <!-- Internal -->
                     <LinearLayout
+                        android:id="@+id/slot_internal"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/space_s"
                         android:layout_weight="1"
                         android:background="@drawable/bg_storage_slot"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:orientation="vertical"
                         android:padding="@dimen/space_s">
 
@@ -211,11 +214,14 @@
 
                     <!-- SD -->
                     <LinearLayout
+                        android:id="@+id/slot_sd"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/space_s"
                         android:layout_weight="1"
                         android:background="@drawable/bg_storage_slot"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:orientation="vertical"
                         android:padding="@dimen/space_s">
 

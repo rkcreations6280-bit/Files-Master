@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -13,19 +14,21 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.chip.Chip;
 import com.mt.filesmaster.MainActivity;
 import com.mt.filesmaster.R;
 import com.mt.filesmaster.core.FileNode;
 import com.mt.filesmaster.core.PermissionHelper;
 import com.mt.filesmaster.core.ProviderRegistry;
 import com.mt.filesmaster.core.StorageProvider;
+import com.mt.filesmaster.core.StorageVolumes;
 import com.mt.filesmaster.provider.local.LocalProvider;
 import com.mt.filesmaster.ui.FileListAdapter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Provider-agnostic browser. Phase 1: LocalProvider. */
 public class BrowserFragment extends Fragment {
     private static final String ARG_PROVIDER = "provider";
     private static final String ARG_PATH = "path";
@@ -37,6 +40,7 @@ public class BrowserFragment extends Fragment {
     private String providerId;
     private String path;
     private String title;
+    private String rootPath;
 
     private RecyclerView list;
     private ProgressBar loading;
@@ -46,8 +50,14 @@ public class BrowserFragment extends Fragment {
     private View permission;
     private TextView titleView;
     private TextView subtitleView;
-    private TextView breadcrumb;
+    private LinearLayout breadcrumb;
+    private TextView sectionTitle;
+    private TextView storageUsedLabel;
+    private TextView storagePctLabel;
+    private ProgressBar storageProgress;
     private FileListAdapter adapter;
+    private List<FileNode> allNodes = new ArrayList<>();
+    private int filterMode; // 0 all, 1 folders only
 
     public static BrowserFragment newInstance(String providerId, String path, String title) {
         BrowserFragment f = new BrowserFragment();
@@ -89,12 +99,16 @@ public class BrowserFragment extends Fragment {
         error = view.findViewById(R.id.error);
         errorMessage = view.findViewById(R.id.error_message);
         permission = view.findViewById(R.id.permission);
+        sectionTitle = view.findViewById(R.id.section_title);
+        storageUsedLabel = view.findViewById(R.id.storage_used_label);
+        storagePctLabel = view.findViewById(R.id.storage_pct_label);
+        storageProgress = view.findViewById(R.id.storage_progress);
 
         adapter = new FileListAdapter(new FileListAdapter.Listener() {
             @Override
             public void onOpen(FileNode node) {
                 if (node.directory) {
-                    navigateTo(node.path, node.name);
+                    navigateTo(node.path);
                 } else if (getActivity() instanceof MainActivity) {
                     ((MainActivity) getActivity()).showSnack(R.string.coming_soon);
                 }
@@ -114,15 +128,42 @@ public class BrowserFragment extends Fragment {
         view.findViewById(R.id.btn_retry).setOnClickListener(v -> load());
         view.findViewById(R.id.btn_grant).setOnClickListener(v ->
                 PermissionHelper.ensureAccess(requireActivity()));
+        view.findViewById(R.id.btn_search).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).showSnack(R.string.coming_soon);
+            }
+        });
 
-        titleView.setText(title);
+        Chip chipAll = view.findViewById(R.id.chip_all);
+        Chip chipFolders = view.findViewById(R.id.chip_folders);
+        chipAll.setOnClickListener(v -> {
+            filterMode = 0;
+            applyFilter();
+        });
+        chipFolders.setOnClickListener(v -> {
+            filterMode = 1;
+            applyFilter();
+        });
+        view.findViewById(R.id.chip_recent).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).showSnack(R.string.coming_soon);
+            }
+            chipAll.setChecked(true);
+        });
+        view.findViewById(R.id.chip_large).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).showSnack(R.string.coming_soon);
+            }
+            chipAll.setChecked(true);
+        });
+
+        titleView.setText(R.string.browser_title);
         load();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // Settings se wapas aane par permission re-check
         if (permission.getVisibility() == View.VISIBLE
                 && PermissionHelper.hasAccess(requireActivity())) {
             load();
@@ -142,42 +183,40 @@ public class BrowserFragment extends Fragment {
     }
 
     public boolean handleBack() {
-        StorageProvider provider = ProviderRegistry.get(providerId);
-        if (!(provider instanceof LocalProvider)) {
-            popSelf();
-            return true;
-        }
-        LocalProvider local = (LocalProvider) provider;
-        String root = local.rootPath();
-        if (path == null || path.isEmpty() || path.equals(root)) {
+        ensureRoot();
+        if (path == null || path.isEmpty() || path.equals(rootPath)) {
             popSelf();
             return true;
         }
         int slash = path.lastIndexOf('/');
         if (slash <= 0) {
-            navigateTo(root, title);
+            navigateTo(rootPath);
         } else {
             String parent = path.substring(0, slash);
-            if (parent.isEmpty()) parent = root;
-            String name = parent.equals(root) ? title : parent.substring(parent.lastIndexOf('/') + 1);
-            navigateTo(parent, name.equals(root) ? title : name);
+            if (parent.isEmpty()) parent = rootPath;
+            navigateTo(parent);
         }
         return true;
     }
 
-    private void navigateTo(String newPath, String displayName) {
-        path = newPath;
-        if (displayName != null && !displayName.isEmpty()) {
-            // keep toolbar title as storage name; breadcrumb shows path
+    private void ensureRoot() {
+        if (rootPath != null) return;
+        StorageProvider provider = ProviderRegistry.get(providerId);
+        if (provider instanceof LocalProvider) {
+            rootPath = ((LocalProvider) provider).rootPath();
+        } else {
+            rootPath = "/";
         }
+    }
+
+    private void navigateTo(String newPath) {
+        path = newPath;
         load();
     }
 
     private void popSelf() {
         if (getParentFragmentManager().getBackStackEntryCount() > 0) {
             getParentFragmentManager().popBackStack();
-        } else if (getActivity() != null) {
-            getActivity().getOnBackPressedDispatcher().onBackPressed();
         }
     }
 
@@ -193,20 +232,21 @@ public class BrowserFragment extends Fragment {
             return;
         }
 
-        if (provider instanceof LocalProvider && (path == null || path.isEmpty())) {
-            path = ((LocalProvider) provider).rootPath();
-        }
+        ensureRoot();
+        if (path == null || path.isEmpty()) path = rootPath;
 
         showState(loading);
+        bindStorageCard();
         final String loadPath = path;
         io.execute(() -> {
             try {
-                List<FileNode> nodes = provider.list(loadPath);
+                final List<FileNode> nodes = provider.list(loadPath);
                 main.post(() -> {
                     if (!isAdded()) return;
-                    adapter.setItems(nodes);
-                    updateHeader(nodes.size());
-                    showState(nodes.isEmpty() ? empty : list);
+                    allNodes = nodes;
+                    applyFilter();
+                    updateHeader();
+                    buildBreadcrumb();
                 });
             } catch (Exception e) {
                 main.post(() -> {
@@ -217,18 +257,97 @@ public class BrowserFragment extends Fragment {
         });
     }
 
-    private void updateHeader(int count) {
-        subtitleView.setText(getString(R.string.items_count_fmt, count));
-        StorageProvider provider = ProviderRegistry.get(providerId);
-        String root = provider instanceof LocalProvider
-                ? ((LocalProvider) provider).rootPath() : "/";
-        if (path == null || path.equals(root)) {
-            breadcrumb.setText(getString(R.string.internal_storage));
-        } else {
-            String rel = path.startsWith(root) ? path.substring(root.length()) : path;
-            if (rel.startsWith("/")) rel = rel.substring(1);
-            breadcrumb.setText(getString(R.string.internal_storage) + " / " + rel.replace("/", " / "));
+    private void applyFilter() {
+        List<FileNode> shown = new ArrayList<>();
+        for (FileNode n : allNodes) {
+            if (filterMode == 1 && !n.directory) continue;
+            shown.add(n);
         }
+        adapter.setItems(shown);
+        sectionTitle.setText(getString(R.string.section_files_fmt, shown.size()));
+        showState(shown.isEmpty() ? empty : list);
+    }
+
+    private void bindStorageCard() {
+        StorageVolumes.Volume vol = StorageVolumes.primary(requireContext());
+        if (vol == null) {
+            storageUsedLabel.setText("—");
+            storagePctLabel.setText("");
+            storageProgress.setProgress(0);
+            return;
+        }
+        storageUsedLabel.setText(getString(R.string.storage_used_short_fmt,
+                FileListAdapter.formatSize(vol.usedBytes()),
+                FileListAdapter.formatSize(vol.totalBytes)));
+        storagePctLabel.setText(vol.usedPercent() + "%");
+        storageProgress.setProgress(vol.usedPercent());
+        subtitleView.setText(getString(R.string.storage_used_fmt,
+                FileListAdapter.formatSize(vol.usedBytes()),
+                FileListAdapter.formatSize(vol.totalBytes))
+                + " (" + vol.usedPercent() + "% used)");
+    }
+
+    private void updateHeader() {
+        // subtitle already set in bindStorageCard
+    }
+
+    private void buildBreadcrumb() {
+        breadcrumb.removeAllViews();
+        ensureRoot();
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        addCrumb(inflater, getString(R.string.breadcrumb_home), null, true);
+        addSep();
+        addCrumb(inflater, title != null ? title : getString(R.string.internal_storage),
+                rootPath, path.equals(rootPath));
+
+        if (path != null && !path.equals(rootPath) && path.startsWith(rootPath)) {
+            String rel = path.substring(rootPath.length());
+            if (rel.startsWith("/")) rel = rel.substring(1);
+            if (!rel.isEmpty()) {
+                String[] parts = rel.split("/");
+                StringBuilder accum = new StringBuilder(rootPath);
+                for (int i = 0; i < parts.length; i++) {
+                    if (parts[i].isEmpty()) continue;
+                    accum.append('/').append(parts[i]);
+                    final String target = accum.toString();
+                    boolean last = i == parts.length - 1;
+                    addSep();
+                    addCrumb(inflater, parts[i], target, last);
+                }
+            }
+        }
+    }
+
+    private void addSep() {
+        TextView sep = new TextView(requireContext());
+        sep.setText(" › ");
+        sep.setTextSize(13f);
+        sep.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.on_surface_variant));
+        breadcrumb.addView(sep);
+    }
+
+    private void addCrumb(LayoutInflater inflater, String label, final String targetPath,
+                          boolean current) {
+        TextView chip = new TextView(requireContext());
+        chip.setText(label);
+        chip.setTextSize(13f);
+        int pad = getResources().getDimensionPixelSize(R.dimen.space_s);
+        chip.setPadding(pad, pad / 2, pad, pad / 2);
+        if (current) {
+            chip.setBackgroundResource(R.drawable.bg_storage_slot);
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.on_surface));
+        } else {
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary));
+            chip.setOnClickListener(v -> {
+                if (targetPath == null) {
+                    popSelf();
+                } else {
+                    navigateTo(targetPath);
+                }
+            });
+        }
+        breadcrumb.addView(chip);
     }
 
     private void showError(String msg) {
