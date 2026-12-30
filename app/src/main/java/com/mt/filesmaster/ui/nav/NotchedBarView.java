@@ -16,10 +16,12 @@ public class NotchedBarView extends View {
 
     public NotchedBarView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        paint.setColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface));
-        paint.setShadowLayer(dimen(R.dimen.nav_shadow), 0, dimen(R.dimen.space_xs),
-                context.getColor(R.color.nav_shadow));
-        setLayerType(LAYER_TYPE_SOFTWARE, null); // Android 8 par shadow ke liye
+        int surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface,
+                0xFFFFFFFF);
+        paint.setColor(surface);
+        int shadow = androidx.core.content.ContextCompat.getColor(context, R.color.nav_shadow);
+        paint.setShadowLayer(dimen(R.dimen.nav_shadow), 0, dimen(R.dimen.space_xs), shadow);
+        setLayerType(LAYER_TYPE_SOFTWARE, null);
     }
 
     @Override

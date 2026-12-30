@@ -20,4 +20,6 @@
     <color name="progress_track">#FF2A3444</color>
     <color name="nav_chip">#FF262F40</color>
     <color name="nav_shadow">#66000000</color>
+    <color name="nav_add_start">#FF29C5E0</color>
+    <color name="nav_add_end">#FF2A5BEA</color>
 </resources>

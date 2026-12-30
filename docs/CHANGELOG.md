@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2 (10) - 2026-12-30
+- Crash fix (permission intent safe); version bump after clean rebuild
+
 ## 1.2.1 (9) - 2026-12-30
 - Permission on app open; SD card on Home; browser UI closer to reference; clickable breadcrumb
 

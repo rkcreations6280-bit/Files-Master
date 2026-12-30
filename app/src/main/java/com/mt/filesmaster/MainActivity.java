@@ -70,10 +70,12 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             showTab(selectedTab);
-            // App open pe storage permission maango
-            if (!PermissionHelper.hasAccess(this)) {
-                PermissionHelper.ensureAccess(this);
-            }
+            // onCreate ke baad permission — crash avoid
+            content.post(() -> {
+                if (!isFinishing() && !PermissionHelper.hasAccess(MainActivity.this)) {
+                    PermissionHelper.ensureAccess(MainActivity.this);
+                }
+            });
         } else {
             selectedTab = savedInstanceState.getInt(KEY_TAB, R.id.nav_home);
             nav.select(selectedTab);
