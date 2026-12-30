@@ -35,4 +35,13 @@
     <string name="sample_size_sd_total">64 GB</string>
     <string name="sample_total_used">92.7 GB</string>
     <string name="sample_total_capacity">192 GB</string>
+    <string name="action_back">Back</string>
+    <string name="action_more">More</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_grant">Grant access</string>
+    <string name="empty_folder">This folder is empty</string>
+    <string name="permission_needed">Storage permission is required to browse files</string>
+    <string name="error_list">Could not open this folder</string>
+    <string name="items_count_fmt">%1$d items</string>
+    <string name="folder_meta_fmt">Folder</string>
 </resources>

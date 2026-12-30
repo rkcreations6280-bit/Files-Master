@@ -3,7 +3,7 @@
 Har phase ke end mein app build ho, chale, phone par test ho, tab agla.
 
 - [x] 0. Foundation: theme, colors, dimens, FileNode + StorageProvider, app navigation (phone test baaki)
-- [ ] 1. Permissions + LocalProvider + browser screen (phone, landscape, D-pad)
+- [x] 1. Permissions + LocalProvider + browser screen (phone test baaki)
 - [ ] 2. File operations + TransferEngine (progress, cancel, conflict)
 - [ ] 3. SD card / USB
 - [ ] 4. FtpProvider: saved servers, browse, copy dono taraf (same browser, same engine)

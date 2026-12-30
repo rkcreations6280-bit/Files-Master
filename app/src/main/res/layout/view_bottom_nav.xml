@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.mt.filesmaster.ui.nav.NotchedBarView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_total_height"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_bar_height"
+        android:layout_marginTop="@dimen/nav_overhang"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_m">
+
+        <include android:id="@+id/nav_home" layout="@layout/item_nav"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+
+        <include android:id="@+id/nav_network" layout="@layout/item_nav"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+
+        <Space
+            android:layout_width="@dimen/nav_gap_width"
+            android:layout_height="1dp"/>
+
+        <include android:id="@+id/nav_sharing" layout="@layout/item_nav"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+
+        <include android:id="@+id/nav_settings" layout="@layout/item_nav"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"/>
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/nav_add"
+        android:layout_width="@dimen/nav_add_size"
+        android:layout_height="@dimen/nav_add_size"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="@dimen/nav_add_top"
+        android:background="@drawable/bg_nav_add"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="@string/action_add"
+        android:elevation="@dimen/space_s"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/ic_nav_add"/>
+</merge>

@@ -10,4 +10,16 @@
     <dimen name="radius_xl">24dp</dimen>
     <dimen name="cat_icon_size">40dp</dimen>
     <dimen name="progress_height">6dp</dimen>
+    <dimen name="nav_bar_height">72dp</dimen>
+    <dimen name="nav_overhang">22dp</dimen>
+    <dimen name="nav_total_height">108dp</dimen>
+    <dimen name="nav_add_size">56dp</dimen>
+    <dimen name="nav_add_top">0dp</dimen>
+    <dimen name="nav_notch_half_width">48dp</dimen>
+    <dimen name="nav_notch_depth">40dp</dimen>
+    <dimen name="nav_gap_width">76dp</dimen>
+    <dimen name="nav_chip_size">36dp</dimen>
+    <dimen name="nav_label_height">16dp</dimen>
+    <dimen name="nav_shadow">8dp</dimen>
+    <dimen name="nav_max_width">520dp</dimen>
 </resources>

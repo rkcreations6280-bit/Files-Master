@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/nav_icon"
+        android:layout_width="@dimen/nav_chip_size"
+        android:layout_height="@dimen/nav_chip_size"
+        android:background="@drawable/bg_nav_chip"
+        android:importantForAccessibility="no"
+        android:padding="6dp"
+        app:tint="@color/nav_item"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/nav_label"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_label_height"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/nav_item"
+        app:autoSizeMaxTextSize="12sp"
+        app:autoSizeMinTextSize="8sp"
+        app:autoSizeTextType="uniform"/>
+</LinearLayout>

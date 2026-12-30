@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 (8) - 2026-12-30
+- Phase 1: storage permissions, LocalProvider, browser (list/breadcrumb/states); Home → Internal Storage opens browser
+
 ## 1.1.3 (7) - 2026-12-28
 - Bottom nav polish (selected chip, softer pill, larger FAB); content + snackbar ab bar ke peeche nahi jaate
 

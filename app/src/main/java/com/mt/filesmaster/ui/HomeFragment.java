@@ -16,6 +16,10 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import com.mt.filesmaster.MainActivity;
 import com.mt.filesmaster.R;
+import com.mt.filesmaster.core.PermissionHelper;
+import com.mt.filesmaster.core.ProviderRegistry;
+import com.mt.filesmaster.provider.local.LocalProvider;
+import com.mt.filesmaster.ui.FileListAdapter;
 
 /** Home: storage summary, categories, recent. Real data Phase 1 se. */
 public class HomeFragment extends Fragment {
@@ -69,6 +73,17 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.btn_settings_top).setOnClickListener(soon);
         view.findViewById(R.id.btn_clean_up).setOnClickListener(soon);
         view.findViewById(R.id.btn_see_all).setOnClickListener(soon);
+
+        View.OnClickListener openLocal = v -> openLocal();
+        view.findViewById(R.id.tv_internal_size).setOnClickListener(openLocal);
+        view.findViewById(R.id.progress_internal).setOnClickListener(openLocal);
+        view.findViewById(R.id.tv_internal_pct).setOnClickListener(openLocal);
+    }
+
+    private void openLocal() {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).openLocalBrowser();
+        }
     }
 
     private void bindStorage(View root) {
@@ -80,22 +95,30 @@ public class HomeFragment extends Fragment {
         ProgressBar progressSd = root.findViewById(R.id.progress_sd);
         TextView total = root.findViewById(R.id.tv_total_used);
 
-        // Placeholder — Phase 1 mein real freeSpace
-        internalSize.setText(getString(R.string.storage_used_fmt,
-                getString(R.string.sample_size_internal_used),
-                getString(R.string.sample_size_internal_total)));
-        internalPct.setText(getString(R.string.percent_used_fmt, 61));
-        progressInternal.setProgress(61);
+        LocalProvider local = (LocalProvider) ProviderRegistry.get(LocalProvider.ID);
+        if (local != null && getActivity() != null
+                && PermissionHelper.hasAccess(requireActivity())) {
+            long totalB = local.totalBytes();
+            long freeB = local.freeBytes();
+            long usedB = Math.max(0, totalB - freeB);
+            int pct = totalB > 0 ? (int) (usedB * 100 / totalB) : 0;
+            internalSize.setText(getString(R.string.storage_used_fmt,
+                    FileListAdapter.formatSize(usedB), FileListAdapter.formatSize(totalB)));
+            internalPct.setText(getString(R.string.percent_used_fmt, pct));
+            progressInternal.setProgress(pct);
+            total.setText(getString(R.string.total_used_fmt,
+                    FileListAdapter.formatSize(usedB), FileListAdapter.formatSize(totalB)));
+        } else {
+            internalSize.setText(getString(R.string.storage_used_fmt, "—", "—"));
+            internalPct.setText(getString(R.string.percent_used_fmt, 0));
+            progressInternal.setProgress(0);
+            total.setText(getString(R.string.total_used_fmt, "—", "—"));
+        }
 
-        sdSize.setText(getString(R.string.storage_used_fmt,
-                getString(R.string.sample_size_sd_used),
-                getString(R.string.sample_size_sd_total)));
-        sdPct.setText(getString(R.string.percent_used_fmt, 38));
-        progressSd.setProgress(38);
-
-        total.setText(getString(R.string.total_used_fmt,
-                getString(R.string.sample_total_used),
-                getString(R.string.sample_total_capacity)));
+        // SD: Phase 3
+        sdSize.setText(getString(R.string.storage_used_fmt, "—", "—"));
+        sdPct.setText(getString(R.string.percent_used_fmt, 0));
+        progressSd.setProgress(0);
     }
 
     private void bindCategories(View root) {
